@@ -6,27 +6,35 @@ using namespace std;
 
 class account {
 protected:
-	int accno;
+	string accno;
 	double balance;
 	string atm_pin;
 	bool is_active;
 
 public:
-	account(int accno, double balance, string atm_pin, bool is_active) {
+	account(string accno, double balance, string atm_pin) {
 		this->accno = accno;
 		this->balance = balance;
 		this->atm_pin = atm_pin;
-		this->is_active = is_active;
 	}
 };
 
 class current : public account {
 public:
-	double overdraft_balance = 5000;
+	double overdraft_balance = 0;
 
-	current(int accno, double balance, string atm_pin, bool is_active, double overdraft_balance)
-		: account(accno, balance, atm_pin, is_active) {
+	current(string accno, double balance, string atm_pin, double overdraft_balance)
+		: account(accno, balance, atm_pin) {
 		this->overdraft_balance = overdraft_balance;
+		this->is_active = true;
+	}
+
+	void displayC(){
+		cout<< "Accoutn no : " << accno << endl;
+		cout<< "Balance : " << balance << endl;
+		cout<< "Atm pin : " << atm_pin << endl;
+		cout<< "Overdraft balance limit : " << overdraft_balance << endl;
+		cout<< "Status : " << is_active << endl;
 	}
 };
 
@@ -35,8 +43,8 @@ public:
 	double min_balance = 1000;
 	double interest_rate = 0.05;
 
-	saving(int accno, double balance, string atm_pin, bool is_active, double min_balance, double interest_rate)
-		: account(accno, balance, atm_pin, is_active) {
+	saving(string accno, double balance, string atm_pin, bool is_active, double min_balance, double interest_rate)
+		: account(accno, balance, atm_pin) {
 		this->min_balance = min_balance;
 		this->interest_rate = interest_rate;
 	}
@@ -65,11 +73,11 @@ private:
 	string emp_id;
 	double salary;
 	string position;
-	int linked_accno;
+	string linked_accno;
 
 public:
 	employee(string name, string cnic, int age, string DOB, string phone_no,
-			 string emp_id, double salary, string position, int linked_accno)
+			 string emp_id, double salary, string position, string linked_accno)
 		: person(name, cnic, age, DOB, phone_no) {
 		this->emp_id = emp_id;
 		this->salary = salary;
@@ -82,20 +90,19 @@ public:
 		cout<< "cnic : " << cnic << endl;
 		cout<< "age : " << age << endl;
 		cout<< "DOB : " << DOB << endl;
-		cout<< "phone_no : " << phone_no << endl;
-		cout<< "emp_id : " << emp_id << endl;
+		cout<< "phone no : " << phone_no << endl;
+		cout<< "emp id : " << emp_id << endl;
 		cout<< "salary : " << salary << endl;
 		cout<< "position : " << position << endl;
-		cout<< "linked_accno : " << linked_accno << endl;
 	}
 };
 
 class customer : public person {
 private:
-	int linked_accno;
+	string linked_accno;
 
 public:
-	customer(string name, string cnic, int age, string DOB, string phone_no, int linked_accno)
+	customer(string name, string cnic, int age, string DOB, string phone_no, string linked_accno)
 		: person(name, cnic, age, DOB, phone_no) {
 		this->linked_accno = linked_accno;
 	}
@@ -105,8 +112,7 @@ public:
 		cout<< "cnic : " << cnic << endl;
 		cout<< "age : " << age << endl;
 		cout<< "DOB : " << DOB << endl;
-		cout<< "phone_no : " << phone_no << endl;
-		cout<< "linked_accno : " << linked_accno << endl;
+		cout<< "phone no : " << phone_no << endl;
 
 	}
 };
@@ -114,9 +120,6 @@ public:
 int main() {
 	int choice = 0; 
 	
-	
-
-
 	while (true) {
 		cout << "\n=== Welcome to HBL ===\n";
 		cout << "1. Create Account\n";
@@ -137,23 +140,34 @@ int main() {
 			switch (choice)
 			{
 			case 1:{
-
+				//(int accno, double balance, string atm_pin, bool is_active, double min_balance, double interest_rate)
 				int chin = 0; 
 				int age = 0;
-				int linked_accno = 0;
+				int acc_type = 0;
 				double salary = 0;
+				double balance = 0;
+				double overdraft_balance = 0;
+				double min_balance = 0;
+				double interest_rate = 0;
+				string linked_accno;
+				string accno; 
 				string name; 
 				string cnic;
 				string DOB;
 				string phone_no;
 				string emp_id;
 				string position;
+				string atm_pin;
+				bool is_active;
 
 				cout<<"Register an account" << endl;
 				cout<< "Press 1 for customer account" << endl;
 				cout<< "Press 2 for employee account" << endl;
 				cin>> chin;
-				if (chin == 1){
+				cout<< "Press 1 for current account" << endl;
+				cout<< "Press 2 for savings account" << endl;
+				cin>>acc_type; 
+				if (chin == 1 && acc_type == 1){
 					cout<< "Emter details to register Customer account "<< endl;
 					cout<< "Enter name of person" << endl;
 					cin>> name;
@@ -163,15 +177,23 @@ int main() {
 					cin >> age;
 					cout<< "Enter DOB of person" << endl;
 					cin >> DOB;
-					cout<< "Enter phone_no of person" << endl;
+					cout<< "Enter phone no of person" << endl;
 					cin >> phone_no;
-					cout<< "Enter linked_accno of person" << endl;
+					cout<< "Enter account no of person" << endl;
 					cin >> linked_accno;
+					cout<< "Enter Initial balance" << endl;
+					cin >> balance;
+					cout<< "Set an ATM pin " << endl;
+					cin >> atm_pin;
+					cout<< "Enter overdraft balance limit" << endl;
+					cin >> overdraft_balance;
 					customer C1(name, cnic, age, DOB, phone_no, linked_accno);
+					current E1(linked_accno, balance, atm_pin , overdraft_balance);
 					C1.displayC();
+					E1.displayC();
 				}
 
-				else if (chin == 2 ){
+				else if (chin == 2 && acc_type == 2){
 					cout<< "Emter details to register employee account "<< endl;
 					cout<< "Enter name of person" << endl;
 					cin>> name;
@@ -194,14 +216,39 @@ int main() {
 					employee E1( name, cnic, age, DOB, phone_no,
 			 			emp_id, salary, position, linked_accno);
 					E1.displayE();
-
 				}
 				else {
 					cout << "Enter a valid number ";
 				}
 
+				cout<<"Next step Account registration..." << endl;
+				cout<<"Choose Between " << endl;
+				cout<<"Current and Savings account" << endl;
+				cout<<"1. Current " << endl;
+				cout<<"2. Savings " << endl;
+				cin>>acc_type;
+				if(acc_type == 1){
+					cout<<"Enter account number" << endl;
+					cin>> linked_accno;
+					cout<<"Enter initial balance" << endl;
+					cin>> balance;
+					cout<<"Enter atm pin" << endl;
+					cin>> atm_pin;
+					cout<<"Enter overdraft balance limit " << endl;
+					cin>> overdraft_balance;
+					cout<<"Enter account number" << endl;
+					cin>> linked_accno;
+				}
+				else if(acc_type == 2 ){
+					cout<<"Enter account number" << endl;
+				}
 				break;
 			}
+
+			case 2: {
+
+			}
+
 			default:
 				break;
 			}
