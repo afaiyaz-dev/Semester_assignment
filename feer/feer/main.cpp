@@ -1,5 +1,7 @@
 #include <iostream>
 #include <string>
+#include <limits>
+#include <windows.h>
 using namespace std;
 
 class account {
@@ -74,6 +76,18 @@ public:
 		this->position = position;
 		this->linked_accno = linked_accno;
 	}
+
+	void displayE(){
+		cout<< "name : " << name << endl;
+		cout<< "cnic : " << cnic << endl;
+		cout<< "age : " << age << endl;
+		cout<< "DOB : " << DOB << endl;
+		cout<< "phone_no : " << phone_no << endl;
+		cout<< "emp_id : " << emp_id << endl;
+		cout<< "salary : " << salary << endl;
+		cout<< "position : " << position << endl;
+		cout<< "linked_accno : " << linked_accno << endl;
+	}
 };
 
 class customer : public person {
@@ -85,10 +99,23 @@ public:
 		: person(name, cnic, age, DOB, phone_no) {
 		this->linked_accno = linked_accno;
 	}
+
+	void displayC(){
+		cout<< "name : " << name << endl;
+		cout<< "cnic : " << cnic << endl;
+		cout<< "age : " << age << endl;
+		cout<< "DOB : " << DOB << endl;
+		cout<< "phone_no : " << phone_no << endl;
+		cout<< "linked_accno : " << linked_accno << endl;
+
+	}
 };
 
 int main() {
 	int choice = 0; 
+	
+	
+
 
 	while (true) {
 		cout << "\n=== Welcome to HBL ===\n";
@@ -99,7 +126,6 @@ int main() {
 		cout << "0. Exit\n";
 		cout << "Enter choice: ";
 
-		cin >> choice;
 		if (! (cin >> choice) ) {
 			cout << "Enter a valid number";
 			cin.clear();
@@ -107,8 +133,77 @@ int main() {
 			continue;
 		}
 		else {
-			switch (choice) {
 
+			switch (choice)
+			{
+			case 1:{
+
+				int chin = 0; 
+				int age = 0;
+				int linked_accno = 0;
+				double salary = 0;
+				string name; 
+				string cnic;
+				string DOB;
+				string phone_no;
+				string emp_id;
+				string position;
+
+				cout<<"Register an account" << endl;
+				cout<< "Press 1 for customer account" << endl;
+				cout<< "Press 2 for employee account" << endl;
+				cin>> chin;
+				if (chin == 1){
+					cout<< "Emter details to register Customer account "<< endl;
+					cout<< "Enter name of person" << endl;
+					cin>> name;
+					cout<< "Enter cnic of person" << endl;
+					cin >> cnic;
+					cout<< "Enter age of person" << endl;
+					cin >> age;
+					cout<< "Enter DOB of person" << endl;
+					cin >> DOB;
+					cout<< "Enter phone_no of person" << endl;
+					cin >> phone_no;
+					cout<< "Enter linked_accno of person" << endl;
+					cin >> linked_accno;
+					customer C1(name, cnic, age, DOB, phone_no, linked_accno);
+					C1.displayC();
+				}
+
+				else if (chin == 2 ){
+					cout<< "Emter details to register employee account "<< endl;
+					cout<< "Enter name of person" << endl;
+					cin>> name;
+					cout<< "Enter cnic of person" << endl;
+					cin>> cnic;
+					cout<< "Enter age of person" << endl;
+					cin>> age;
+					cout<< "Enter DOB of person" << endl;
+					cin>> DOB;
+					cout<< "Enter phone nnumber of person" << endl;
+					cin>> phone_no;
+					cout<< "Enter employee id of person" << endl;
+					cin>> emp_id;
+					cout<< "Enter salary of person" << endl;
+					cin>> salary;
+					cout<< "Enter position of person" << endl;
+					cin>> position;
+					cout<< "Enter linked account number of person" << endl;
+					cin>> linked_accno;
+					employee E1( name, cnic, age, DOB, phone_no,
+			 			emp_id, salary, position, linked_accno);
+					E1.displayE();
+
+				}
+				else {
+					cout << "Enter a valid number ";
+				}
+
+				break;
+			}
+			default:
+				break;
 			}
 		}
 	}
