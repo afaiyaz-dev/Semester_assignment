@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include "bankaccount.h"
 #include <limits>
 #include <windows.h>
 using namespace std;
@@ -12,6 +13,9 @@ protected:
 	bool is_active;
 
 public:
+
+	account () {}
+
 	account(string accno, double balance, string atm_pin) {
 		this->accno = accno;
 		this->balance = balance;
@@ -21,6 +25,9 @@ public:
 
 class current : public account {
 public:
+
+	current () {}
+
 	double overdraft_balance = 0;
 
 	current(string accno, double balance, string atm_pin, double overdraft_balance)
@@ -40,6 +47,9 @@ public:
 
 class saving : public account {
 public:
+
+	saving () {}
+
 	double min_balance = 1000;
 	double interest_rate = 0.05;
 
@@ -68,6 +78,9 @@ protected:
 	string phone_no;
 
 public:
+
+	person (){}
+
 	person(string name, string cnic, int age, string DOB, string phone_no) {
 		this->name = name;
 		this->cnic = cnic;
@@ -75,6 +88,7 @@ public:
 		this->DOB = DOB;
 		this->phone_no = phone_no;
 	}
+
 };
 
 class employee : public person {
@@ -85,6 +99,8 @@ private:
 	string linked_accno;
 
 public:
+	employee (){}
+
 	employee(string name, string cnic, int age, string DOB, string phone_no,
 			 string emp_id, double salary, string position, string linked_accno)
 		: person(name, cnic, age, DOB, phone_no) {
@@ -93,6 +109,8 @@ public:
 		this->position = position;
 		this->linked_accno = linked_accno;
 	}
+
+
 
 	void displayE(){
 		cout<< "name : " << name << endl;
@@ -111,10 +129,14 @@ private:
 	string linked_accno;
 
 public:
+
+	customer (){}
+
 	customer(string name, string cnic, int age, string DOB, string phone_no, string linked_accno)
 		: person(name, cnic, age, DOB, phone_no) {
 		this->linked_accno = linked_accno;
 	}
+
 
 	void displayC(){
 		cout<< "name : " << name << endl;
@@ -127,6 +149,10 @@ public:
 };
 
 int main() {
+	customer arr[10];
+	current CU[10];
+	arr[0] = customer("abdullah", "42201", 22, "21-may", "0341", "001");
+	arr[0].displayC();
 	int choice = 0; 
 	int age = 0;
 	double salary = 0;
@@ -144,6 +170,7 @@ int main() {
 	string position;
 	string atm_pin;
 	bool is_active;
+
 	
 	while (true) {
 		cout << "\n=== Welcome to HBL ===\n";
@@ -151,6 +178,7 @@ int main() {
 		cout << "2. Deposit Money\n";
 		cout << "3. Withdraw Money\n";
 		cout << "4. ATM Simulation\n";
+		cout<<"5. check customer detials";
 		cout << "0. Exit\n";
 		cout << "Enter choice: ";
 
@@ -194,10 +222,10 @@ int main() {
 					cout<< "Set an ATM pin " << endl;
 					cin >> atm_pin;
 					overdraft_balance = 5000;
-					customer C1(name, cnic, age, DOB, phone_no, linked_accno);
-					current CU1(linked_accno, balance, atm_pin , overdraft_balance);
-					C1.displayC();
-					CU1.displayC();
+					arr[9] = customer(name, cnic, age, DOB, phone_no, linked_accno);
+					CU[9] = current(linked_accno, balance, atm_pin , overdraft_balance);
+					arr[9].displayC();
+					CU[9].displayC();
 				}
 
 				else if(chin == 1 && acc_type == 2){
@@ -298,9 +326,22 @@ int main() {
 				break;
 			}
 
-			case 2: {
-
-			}
+			// case 2: {
+			// 	string details;
+			// 	cout<<"Enter customer name to check its details ";
+			// 	cin>>details;
+			// 	for(int i = 0; i <= 10; i++){
+			// 		if(arr[i].name = details){
+			// 			cout<<"Result found";
+			// 		}
+			// 		else if (arr[i].name != details ){
+			// 			cout<<"Result not found"
+			// 		}
+			// 		else {
+			// 			cout<<"invalid details";
+			// 		}
+			// 	}
+			//}
 
 			default:
 				break;
