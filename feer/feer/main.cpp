@@ -1,458 +1,470 @@
 #include <iostream>
+#include <vector>
 #include <string>
-#include <limits>
+#include <iomanip>
+
 using namespace std;
 
-class account {
+// Fixed arrays for standard HBL options
+const string STATUS_TYPES[2] = {"Active", "Inactive"};
+const string CURRENT_FEATURES[3] = {
+    "Zero Minimum Balance Requirement",
+    "Free First Checkbook (25 Leaves)",
+    "Overdraft Facility up to PKR 5,000"
+};
+
+// ==========================================
+//     CLASS 1: PERSON (ABSTRACT BASE)
+// ==========================================
+class Person {
 protected:
-	string accno;
-	double balance = 0;
-	string atm_pin;
-	bool is_active = false;
+    int personId;
+    string fullName;
+    string cnic;
+    string phone;
+    string username;
+    string password;
 
 public:
-	account() {}
+    Person(int id, string name, string cnic, string phone, string user, string pass) {
+        this->personId = id;
+        this->fullName = name;
+        this->cnic = cnic;
+        this->phone = phone;
+        this->username = user;
+        this->password = pass;
+    }
 
-	account(string accno, double balance, string atm_pin) {
-		this->accno = accno;
-		this->balance = balance;
-		this->atm_pin = atm_pin;
-		this->is_active = true;
-	}
+    virtual ~Person() {}
 
+    // Standard Getters & Setters
+    int getPersonId() const { return personId; }
+    string getFullName() const { return fullName; }
+    string getCnic() const { return cnic; }
+    string getPhone() const { return phone; }
+    string getUsername() const { return username; }
+    void setPhone(string newPhone) { phone = newPhone; }
 
+    // Portal Login & Password Management
+    bool verifyLogin(string inputUser, string inputPass) const {
+        return (username == inputUser && password == inputPass);
+    }
+
+    bool changePassword(string oldPass, string newPass) {
+        if (password == oldPass) {
+            password = newPass;
+            return true;
+        }
+        return false;
+    }
+
+    // Pure Virtual Methods
+    virtual void displayProfile() const = 0;
+    virtual string getRole() const = 0;
 };
 
-class current : public account {
+// ==========================================
+//     CLASS 2: CUSTOMER (INHERITS PERSON)
+// ==========================================
+class Customer : public Person {
+private:
+    int customerId;
+    int accountNumber; // -1 means no account opened yet
+
 public:
-	double overdraft_balance = 0;
-	string type = "current";
+    Customer(int pid, string name, string cnic, string phone, string user, string pass, int custId)
+        : Person(pid, name, cnic, phone, user, pass) {
+        this->customerId = custId;
+        this->accountNumber = -1;
+    }
 
-	current() {}
+    ~Customer() override {}
 
-	current(string accno, double balance, string atm_pin, double overdraft_balance)
-		: account(accno, balance, atm_pin) {
-		this->overdraft_balance = overdraft_balance;
-	}
+    int getCustomerId() const { return customerId; }
 
-	void displayC() {
-		cout << "Account no : " << accno << endl;
-		cout << "Balance : " << balance << endl;
-		cout << "ATM pin : " << atm_pin << endl;
-		cout << "Overdraft balance limit : " << overdraft_balance << endl;
-		cout << "Status : " << (is_active ? "Active" : "Inactive") << endl;
-	}
+    void setAccountNumber(int accNum) {
+        accountNumber = accNum;
+    }
 
-	double display_CUbalance(){
-		return balance;
-	}
+    int getAccountNumber() const {
+        return accountNumber;
+    }
 
+    bool hasAccount() const {
+        return accountNumber != -1;
+    }
 
+    void displayProfile() const override {
+        cout << "\n--- HBL Customer Profile ---\n";
+        cout << "Role           : " << getRole() << "\n";
+        cout << "Person ID      : " << personId << "\n";
+        cout << "Customer ID    : " << customerId << "\n";
+        cout << "Full Name      : " << fullName << "\n";
+        cout << "Username       : " << username << "\n";
+        cout << "CNIC           : " << cnic << "\n";
+        cout << "Phone          : " << phone << "\n";
+        cout << "Account Number : " << (hasAccount() ? to_string(accountNumber) : "None") << "\n";
+    }
+
+    string getRole() const override {
+        return "Customer";
+    }
 };
 
-class saving : public account {
-public:
-	double min_balance = 1000;
-	double interest_rate = 0.05;
-	string type = "saving";
-
-	saving() {}
-
-	saving(string accno, double balance, string atm_pin, double min_balance, double interest_rate)
-		: account(accno, balance, atm_pin) {
-		this->min_balance = min_balance;
-		this->interest_rate = interest_rate;
-	}
-
-	void displayS() {
-		cout << "Account no : " << accno << endl;
-		cout << "Initial Balance : " << balance << endl;
-		cout << "ATM pin : " << atm_pin << endl;
-		cout << "Minimum balance limit : " << min_balance << endl;
-		cout << "Interest rate : " << interest_rate << endl;
-	}
-
-	double display_SAbalance() {
-		return balance;
-	}
-};
-
-class person {
+// ==========================================
+//     CLASS 3: EMPLOYEE (INHERITS PERSON)
+// ==========================================
+class Employee : public Person {
 protected:
-	string name;
-	string cnic;
-	int age = 0;
-	string DOB;
-	string phone_no;
+    int employeeId;
+    string designation;
+    double salary;
 
 public:
-	person() {}
+    Employee(int pid, string name, string cnic, string phone, string user, string pass,
+             int empId, string desig, double sal)
+        : Person(pid, name, cnic, phone, user, pass) {
+        this->employeeId = empId;
+        this->designation = desig;
+        this->salary = sal;
+    }
 
-	person(string name, string cnic, int age, string DOB, string phone_no) {
-		this->name = name;
-		this->cnic = cnic;
-		this->age = age;
-		this->DOB = DOB;
-		this->phone_no = phone_no;
-	}
+    ~Employee() override {}
+
+    int getEmployeeId() const { return employeeId; }
+    string getDesignation() const { return designation; }
+    double getSalary() const { return salary; }
+
+    void displayProfile() const override {
+        cout << "\n--- HBL Employee Profile ---\n";
+        cout << "Role        : " << getRole() << "\n";
+        cout << "Person ID   : " << personId << "\n";
+        cout << "Employee ID : " << employeeId << "\n";
+        cout << "Full Name   : " << fullName << "\n";
+        cout << "Username    : " << username << "\n";
+        cout << "Designation : " << designation << "\n";
+        cout << "CNIC        : " << cnic << "\n";
+        cout << "Phone       : " << phone << "\n";
+        cout << "Salary      : PKR " << fixed << setprecision(2) << salary << "\n";
+    }
+
+    string getRole() const override {
+        return "Employee";
+    }
 };
 
-class employee : public person {
+// ==========================================
+//     CLASS 4: BANK ACCOUNT (BASE CLASS)
+// ==========================================
+class BankAccount {
+protected:
+    int accountNumber;
+    int ownerCustomerId;
+    string holderName;
+    string accountType;
+    double balance;
+    bool isActive;
+
+public:
+    BankAccount(int accNum, int custId, string name, string type, double initialBalance) {
+        accountNumber = accNum;
+        ownerCustomerId = custId;
+        holderName = name;
+        accountType = type;
+        balance = initialBalance;
+        isActive = true;
+    }
+
+    virtual ~BankAccount() {}
+
+    int getAccountNumber() const { return accountNumber; }
+    int getOwnerCustomerId() const { return ownerCustomerId; }
+    string getHolderName() const { return holderName; }
+    string getAccountType() const { return accountType; }
+    double getBalance() const { return balance; }
+    bool getStatus() const { return isActive; }
+
+    void setStatus(bool status) {
+        isActive = status;
+    }
+
+    bool deposit(double amount) {
+        if (!isActive) {
+            cout << "Transaction Blocked: Account is INACTIVE.\n";
+            return false;
+        }
+        if (amount <= 0) {
+            cout << "Invalid deposit amount.\n";
+            return false;
+        }
+        balance += amount;
+        return true;
+    }
+
+    virtual bool withdraw(double amount) = 0;
+
+    void displaySummary() const {
+        cout << "\n--- HBL Account Details ---\n";
+        cout << "Account Number : " << accountNumber << "\n";
+        cout << "Customer ID    : " << ownerCustomerId << "\n";
+        cout << "Holder Name    : " << holderName << "\n";
+        cout << "Account Type   : " << accountType << "\n";
+        cout << "Status         : " << (isActive ? STATUS_TYPES[0] : STATUS_TYPES[1]) << "\n";
+        cout << "Balance        : PKR " << fixed << setprecision(2) << balance << "\n";
+    }
+};
+
+// ==========================================
+//  CLASS 5: CURRENT ACCOUNT (INHERITS ACCOUNT)
+// ==========================================
+class CurrentAccount : public BankAccount {
 private:
-	string emp_id;
-	double salary = 0;
-	string position;
-	string linked_accno;
+    const double OVERDRAFT_LIMIT = -5000.0;
 
 public:
-	employee() {}
+    CurrentAccount(int accNum, int custId, string name, double initialBalance)
+        : BankAccount(accNum, custId, name, "Current", initialBalance) {}
 
-	employee(string name, string cnic, int age, string DOB, string phone_no,
-		string emp_id, double salary, string position, string linked_accno)
-		: person(name, cnic, age, DOB, phone_no) {
-		this->emp_id = emp_id;
-		this->salary = salary;
-		this->position = position;
-		this->linked_accno = linked_accno;
-	}
+    bool withdraw(double amount) override {
+        if (!isActive) {
+            cout << "Transaction Blocked: Account is INACTIVE.\n";
+            return false;
+        }
+        if (amount <= 0) {
+            cout << "Invalid withdrawal amount.\n";
+            return false;
+        }
+        if (balance - amount < OVERDRAFT_LIMIT) {
+            cout << "Failed: Exceeds HBL Current PKR 5,000 overdraft limit.\n";
+            return false;
+        }
+        balance -= amount;
+        return true;
+    }
 
-	void displayE() {
-		cout << "Name : " << name << endl;
-		cout << "CNIC : " << cnic << endl;
-		cout << "Age : " << age << endl;
-		cout << "DOB : " << DOB << endl;
-		cout << "Phone no : " << phone_no << endl;
-		cout << "Emp ID : " << emp_id << endl;
-		cout << "Salary : " << salary << endl;
-		cout << "Position : " << position << endl;
-	}
-
-	string display_Ename(){
-		return name;
-	}
-
-	string display_Eaccno() {
-		return linked_accno;
-	}
-
-	string display_Ecnic() {
-		return cnic;
-	}
+    static void showFeatures() {
+        cout << "Included HBL Current Account Features:\n";
+        for (int i = 0; i < 3; i++) {
+            cout << " - " << CURRENT_FEATURES[i] << "\n";
+        }
+    }
 };
 
-class customer : public person {
+// ==========================================
+//   CLASS 6: ADMIN / BANK MANAGER (INHERITS EMPLOYEE)
+// ==========================================
+class Admin : public Employee {
 private:
-	string linked_accno;
+    int adminLevel;
+    vector<Customer> customers;
+    vector<Employee> employees;
+    vector<CurrentAccount> currentAccounts;
+
+    int nextPersonId = 2; // 1 is reserved for Admin
+    int nextCustomerId = 101;
+    int nextEmployeeId = 502;
+    int nextAccountNumber = 1001;
+
+    int findCustomerIndex(int custId) const {
+        for (int i = 0; i < customers.size(); i++) {
+            if (customers[i].getCustomerId() == custId) return i;
+        }
+        return -1;
+    }
+
+    int findCurrentIndex(int accNum) const {
+        for (int i = 0; i < currentAccounts.size(); i++) {
+            if (currentAccounts[i].getAccountNumber() == accNum) return i;
+        }
+        return -1;
+    }
+
+    bool isUsernameTaken(string user) const {
+        if (username == user) return true; // Check Admin's own username
+        for (int i = 0; i < customers.size(); i++) {
+            if (customers[i].getUsername() == user) return true;
+        }
+        for (int i = 0; i < employees.size(); i++) {
+            if (employees[i].getUsername() == user) return true;
+        }
+        return false;
+    }
 
 public:
-	customer() {}
+    Admin(int pid = 1, string name = "System Admin", string cnic = "42101-0000000-0",
+          string phone = "0300-0000000", string user = "admin", string pass = "admin123",
+          int empId = 501, string desig = "Branch Manager", double sal = 150000.0, int level = 1)
+        : Employee(pid, name, cnic, phone, user, pass, empId, desig, sal) {
+        this->adminLevel = level;
+    }
 
-	customer(string name, string cnic, int age, string DOB, string phone_no, string linked_accno)
-		: person(name, cnic, age, DOB, phone_no) {
-		this->linked_accno = linked_accno;
-	}
+    void getinfo(){
+        cout << " admin : " << fullName << endl;
+        cout << " admin cnic : " << cnic << endl;
+        cout << " admin phone: " << phone << endl;
+        cout << " admin username: " << username << endl;
+        cout << " admin password: " << password << endl;
+        cout << " admin employeeId: " << employeeId << endl;
+        cout << " admin designation: " << designation << endl;
+        cout << " admin salary: " << salary << endl;
+    }
 
-	void displayC() {
-		cout << "Name : " << name << endl;
-		cout << "CNIC : " << cnic << endl;
-		cout << "Age : " << age << endl;
-		cout << "DOB : " << DOB << endl;
-		cout << "Phone no : " << phone_no << endl;
-	}
+    ~Admin() override {}
 
-	string display_Cname() {
-		return name;
-	}
+    int getAdminLevel() const { return adminLevel; }
 
-	string display_Caccno() {
-		return linked_accno;
-	}
+    string getRole() const override {
+        return "Admin";
+    }
 
-	string display_Ccnic() {
-		return cnic;
-	}
+    // Authenticate Customer Login (returns Customer ID if valid, -1 if failed)
+    int loginCustomer(string inputUser, string inputPass) const {
+        for (int i = 0; i < customers.size(); i++) {
+            if (customers[i].verifyLogin(inputUser, inputPass)) {
+                return customers[i].getCustomerId();
+            }
+        }
+        return -1;
+    }
+
+    // Register a new Customer with username and password
+    int registerCustomer(string name, string cnic, string phone, string user, string pass) {
+        if (isUsernameTaken(user)) {
+            cout << "Username '" << user << "' is already taken! Choose another.\n";
+            return -1;
+        }
+        int custId = nextCustomerId++;
+        Customer newCust(nextPersonId++, name, cnic, phone, user, pass, custId);
+        customers.push_back(newCust);
+        return custId;
+    }
+
+    // Open a Current Account for an existing Customer (1 account per customer)
+    int openAccount(int custId, double initialDeposit) {
+        int cIdx = findCustomerIndex(custId);
+        if (cIdx == -1) {
+            cout << "Customer ID not found!\n";
+            return -1;
+        }
+
+        if (customers[cIdx].hasAccount()) {
+            cout << "Customer already owns an account (Acc No: " << customers[cIdx].getAccountNumber() << ").\n";
+            return -1;
+        }
+
+        if (initialDeposit < 0.0) {
+            cout << "Initial deposit cannot be negative.\n";
+            return -1;
+        }
+
+        int accNum = nextAccountNumber++;
+        string holder = customers[cIdx].getFullName();
+
+        currentAccounts.push_back(CurrentAccount(accNum, custId, holder, initialDeposit));
+        customers[cIdx].setAccountNumber(accNum);
+        return accNum;
+    }
+
+    // Get Customer's Account Number after login
+    int getCustomerAccountNumber(int custId) const {
+        int cIdx = findCustomerIndex(custId);
+        if (cIdx != -1) {
+            return customers[cIdx].getAccountNumber();
+        }
+        return -1;
+    }
+
+    // Deposit into a Current Account
+    void deposit(int accNum, double amount) {
+        int cIdx = findCurrentIndex(accNum);
+        if (cIdx != -1) {
+            if (currentAccounts[cIdx].deposit(amount)) {
+                cout << "Deposit successful! New Balance: PKR " << currentAccounts[cIdx].getBalance() << "\n";
+            }
+            return;
+        }
+        cout << "Account not found!\n";
+    }
+
+    // Withdraw from a Current Account
+    void withdraw(int accNum, double amount) {
+        int cIdx = findCurrentIndex(accNum);
+        if (cIdx != -1) {
+            if (currentAccounts[cIdx].withdraw(amount)) {
+                cout << "Withdrawal successful! Remaining Balance: PKR " << currentAccounts[cIdx].getBalance() << "\n";
+            }
+            return;
+        }
+        cout << "Account not found!\n";
+    }
+
+    // Check balance & details
+    void checkBalance(int accNum) const {
+        int cIdx = findCurrentIndex(accNum);
+        if (cIdx != -1) {
+            currentAccounts[cIdx].displaySummary();
+            return;
+        }
+        cout << "Account not found!\n";
+    }
+
+    // Check active/inactive status
+    void checkAccountStatus(int accNum) const {
+        int cIdx = findCurrentIndex(accNum);
+        if (cIdx != -1) {
+            cout << "Account " << accNum << " is " << (currentAccounts[cIdx].getStatus() ? "ACTIVE" : "INACTIVE") << "\n";
+            return;
+        }
+        cout << "Account not found!\n";
+    }
+
+    // Update account status (Active / Inactive)
+    void updateAccountStatus(int accNum, bool activeStatus) {
+        int cIdx = findCurrentIndex(accNum);
+        if (cIdx != -1) {
+            currentAccounts[cIdx].setStatus(activeStatus);
+            cout << "Current Account " << accNum << " updated to " << (activeStatus ? "ACTIVE" : "INACTIVE") << ".\n";
+            return;
+        }
+        cout << "Account not found!\n";
+    }
 };
 
-int main() {
-	customer C[10];
-	employee E[10];
-	current CU[10];
-	saving SA[10];
-	C[1] = customer("abdullah", "42201", 21, "21may", "0341", "001");
-	C[2] = customer("rehman", "42202", 22, "22may", "0342", "002");
-	//string name, string cnic, int age, string DOB, string phone_no,string emp_id, double salary, string position, string linked_accno
-	E[1] = employee("emo", "52201", 31, "31may", "0351", "0031", 50000, "manager", "003");
-	E[2] = employee("memo", "52202", 32, "41may", "0352", "0032", 70000, "manner", "004");
-	//string accno, double balance, string atm_pin, double overdraft_balance
-	CU[1] = current("001", 50001, "0911", 1000);
-	CU[2] = current("003", 60001, "0913", 1000);
-	//string accno, double balance, string atm_pin, double min_balance, double interest_rate
-	SA[2] = saving("002", 50002, "0912", 2000, 0.15);
-	SA[2] = saving("004", 60002, "0914", 1500, 0.10);
+int main (){
+	//int pid, string name, string cnic, string phone, string user, string pass,
+             //int empId, string desig, double sal
+	Employee E1(2, "rehman", "5201", "0370", "final", "test012", 101, "employee", 50000);
+	Customer c1(1, "abdullah", "42021", "0341", "testing", "test123", 101);
+    Admin a1;
+	string username;
+    string password;
 
-	int choice = 0;
-	int age = 0;
-	double salary = 0;
-	double balance = 0;
-	double overdraft_balance = 0;
-	double min_balance = 0;
-	double interest_rate = 0;
-	string linked_accno;
-	string accno;
-	string name;
-	string cnic;
-	string DOB;
-	string phone_no;
-	string emp_id;
-	string position;
-	string atm_pin;
+    cout << "Welcome to HBL" << endl;
+    cout << "Enter your username: ";
+    cin >> username;
+    cout << "Enter your password: ";
+    cin >> password;
 
-	while (true) {
-		cout << "\n=== Welcome to HBL ===\n";
-		cout << "1. Create Account\n";
-		cout << "2. Deposit Money\n";
-		cout << "3. Withdraw Money\n";
-		cout << "4. ATM Simulation\n";
-		cout << "5. Check Customer Details\n";
-		cout << "6. Check Employee details\n";
-		cout << "0. Exit\n";
-		cout << "Enter choice: ";
-
-		if (!(cin >> choice)) {
-			cout << "Enter a valid number\n";
-			cin.clear();
-			cin.ignore(numeric_limits<streamsize>::max(), '\n');
-			continue;
+    // Automatic role detection
+    if (a1.verifyLogin(username, password)) {
+        cout << "\nLogin Successful! Redirecting to Admin Portal..." << endl;
+		bool menu ;
+        while(true){
+			cout<<"Register a new customer"<< endl;
+			a1.registerCustomer();
 		}
+    }
+    else if (E1.verifyLogin(username, password)) {
+        cout << "\nLogin Successful! Redirecting to Employee Portal..." << endl;
+        // Call employeeMenu(E1); here
+    }
+    else if (c1.verifyLogin(username, password)) {
+        cout << "\nLogin Successful! Redirecting to Customer Portal..." << endl;
+        // Call customerMenu(c1); here
+    }
+    else {
+        cout << "\nInvalid username or password. Access denied." << endl;
+    }
 
-		if (choice == 0) {
-			cout << "Thank you for using HBL. Goodbye!\n";
-			break;
-		}
-
-		switch (choice) {
-		case 1: {
-			int chin = 0;
-			int acc_type = 0;
-
-			cout << "Register an account\n";
-			cout << "Press 1 for customer account\n";
-			cout << "Press 2 for employee account\n";
-			cin >> chin;
-
-			cout << "Press 1 for current account\n";
-			cout << "Press 2 for savings account\n";
-			cin >> acc_type;
-
-			if (chin == 1 && acc_type == 1) {
-				cout << "Enter details to register Customer current account:\n";
-				cout << "Enter name of person: ";
-				cin >> name;
-				cout << "Enter CNIC of person: ";
-				cin >> cnic;
-				cout << "Enter age of person: ";
-				cin >> age;
-				cout << "Enter DOB of person: ";
-				cin >> DOB;
-				cout << "Enter phone no of person: ";
-				cin >> phone_no;
-				cout << "Enter account no of person: ";
-				cin >> linked_accno;
-				cout << "Enter initial balance: ";
-				cin >> balance;
-				cout << "Set an ATM pin: ";
-				cin >> atm_pin;
-
-				overdraft_balance = 5000;
-				C[0] = customer(name, cnic, age, DOB, phone_no, linked_accno);
-				CU[0] = current(linked_accno, balance, atm_pin, overdraft_balance);
-
-				C[0].displayC();
-				CU[0].displayC();
-			}
-			else if (chin == 1 && acc_type == 2) {
-				cout << "Enter details to register customer savings account:\n";
-				cout << "Enter name of person: ";
-				cin >> name;
-				cout << "Enter CNIC of person: ";
-				cin >> cnic;
-				cout << "Enter age of person: ";
-				cin >> age;
-				cout << "Enter DOB of person: ";
-				cin >> DOB;
-				cout << "Enter phone no of person: ";
-				cin >> phone_no;
-				cout << "Enter account no of person: ";
-				cin >> accno;
-				cout << "Enter initial balance: ";
-				cin >> balance;
-				cout << "Set an ATM pin: ";
-				cin >> atm_pin;
-
-				min_balance = 1500;
-				interest_rate = 0.15;
-				C[0] = customer(name, cnic, age, DOB, phone_no, accno);
-				SA[0] = saving(accno, balance, atm_pin, min_balance, interest_rate);
-
-				C[0].displayC();
-				SA[0].displayS();
-			}
-			else if (chin == 2 && acc_type == 1) {
-				cout << "Enter details to register employee current account:\n";
-				cout << "Enter name of person: ";
-				cin >> name;
-				cout << "Enter CNIC of person: ";
-				cin >> cnic;
-				cout << "Enter age of person: ";
-				cin >> age;
-				cout << "Enter DOB of person: ";
-				cin >> DOB;
-				cout << "Enter phone number of person: ";
-				cin >> phone_no;
-				cout << "Enter employee ID: ";
-				cin >> emp_id;
-				cout << "Enter salary: ";
-				cin >> salary;
-				cout << "Enter position: ";
-				cin >> position;
-				cout << "Enter linked account number: ";
-				cin >> accno;
-				cout << "Enter initial balance: ";
-				cin >> balance;
-				cout << "Set an ATM pin: ";
-				cin >> atm_pin;
-
-				overdraft_balance = 10000;
-				E[0] = employee(name, cnic, age, DOB, phone_no, emp_id, salary, position, accno);
-				CU[0] = current(accno, balance, atm_pin, overdraft_balance);
-
-				E[0].displayE();
-				CU[0].displayC();
-			}
-			else if (chin == 2 && acc_type == 2) {
-				cout << "Enter details to register employee savings account:\n";
-				cout << "Enter name of person: ";
-				cin >> name;
-				cout << "Enter CNIC of person: ";
-				cin >> cnic;
-				cout << "Enter age of person: ";
-				cin >> age;
-				cout << "Enter DOB of person: ";
-				cin >> DOB;
-				cout << "Enter phone number of person: ";
-				cin >> phone_no;
-				cout << "Enter employee ID: ";
-				cin >> emp_id;
-				cout << "Enter salary: ";
-				cin >> salary;
-				cout << "Enter position: ";
-				cin >> position;
-				cout << "Enter linked account number: ";
-				cin >> accno;
-				cout << "Enter initial balance: ";
-				cin >> balance;
-				cout << "Set an ATM pin: ";
-				cin >> atm_pin;
-
-				min_balance = 1000;
-				interest_rate = 0.10;
-				E[0] = employee(name, cnic, age, DOB, phone_no, emp_id, salary, position, accno);
-				SA[0] = saving(accno, balance, atm_pin, min_balance, interest_rate);
-				
-				E[0].displayE();
-				SA[0].displayS();
-			}
-			else {
-				cout << "Enter a valid option.\n";
-			}
-			break;
-		}
-
-		case 2: {
-			string details;
-			double amount;
-			string cnic;
-			string acc_type;
-			cout << "Deposit money into account.\n";
-			cout << "Enter account no or name to deposit money.\n ";
-			cin >> details;
-			for (int i = 0; i < 10; i++) {
-				if (details == C[i].display_Cname() || details == C[i].display_Caccno()) {
-					cout << "Detils found. \n";
-					cout << "Enter your cnic for verification without spaces \n";
-					cin >> cnic;
-					cout << "Enter your account type \n";
-					cout << "Current or Saving \n";
-					cin >> acc_type;
-					if (cnic == C[i].display_Ccnic() && acc_type == CU[i].type || acc_type == SA[i].type) {
-						cout << "Enter amount you want to enter \n";
-						cin >> amount;
-						cout << C[i].display_Ccnic();
-						cout << CU[i].type;
-						cout << SA[i].type;
-					}
-				}
-			}
-			break;
-		}
-
-		case 3: {
-			cout << "Withdraw feature coming soon.\n";
-			break;
-		}
-
-		case 4: {
-			cout << "ATM Simulation feature coming soon.\n";
-			break;
-		}
-
-		case 5: {
-			string details;
-			bool found = false;
-			cout << "Enter customer name to check details: ";
-			cin >> details;
-
-			for (int i = 0; i < 10; i++) {
-				if (details == C[i].display_Cname()) {
-					cout << "\nDetails found! Customer is registered:\n";
-					C[i].displayC();
-					found = true;
-					break;
-				}
-			}
-			if (!found) {
-				cout << "Customer details not found.\n";
-			}
-			break;
-		}
-
-		case 6: {
-			string details;
-			bool found = false;
-			cout << "Enter Employee name to check details: ";
-			cin >> details;
-
-			for (int i = 0; i < 10; i++) {
-				if (details == E[i].display_Ename()) {
-					cout << "\nDetails found! Employee is registered:\n";
-					E[i].displayE();
-					found = true;
-					break;
-				}
-			}
-			if (!found) {
-				cout << "Employee not found.\n";
-			}
-			break;
-		}
-
-
-
-		default: {
-			cout << "Invalid choice. Please try again.\n";
-			break;
-		}
-		}
-	}
-	return 0;
+    return 0;
 }
