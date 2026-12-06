@@ -117,24 +117,29 @@ public:
 // ==========================================
 class Employee : public Person {
 protected:
+    int accountNumber;
     int employeeId;
     string designation;
     double salary;
 
 public:
-    Employee(int pid, string name, string cnic, string phone, string user, string pass,
-             int empId, string desig, double sal)
-        : Person(pid, name, cnic, phone, user, pass) {
-        this->employeeId = empId;
-        this->designation = desig;
-        this->salary = sal;
-    }
+        Employee(int pid, string name, string cnic, string phone, string user, string pass,
+            int empId, string desig, double sal)
+             : Person(pid, name, cnic, phone, user, pass) {
+            this->employeeId = empId;
+            this->designation = desig;
+            this->salary = sal;
+            this->accountNumber = -1; 
+        }
 
     ~Employee() override {}
 
     int getEmployeeId() const { return employeeId; }
     string getDesignation() const { return designation; }
     double getSalary() const { return salary; }
+    void setAccountNumber(int accNum) { accountNumber = accNum; }
+    int getAccountNumber() const { return accountNumber; }
+    bool hasAccount() const { return accountNumber != -1; }
 
     void displayProfile() const override {
         cout << "\n--- HBL Employee Profile ---\n";
@@ -272,6 +277,13 @@ private:
         }
         return -1;
     }
+    // Inside class Admin -> private:
+    int findEmployeeIndex(int empId) const {
+        for (int i = 0; i < employees.size(); i++) {
+            if (employees[i].getEmployeeId() == empId) return i;
+        }
+        return -1;
+    }
 
     int findCurrentIndex(int accNum) const {
         for (int i = 0; i < currentAccounts.size(); i++) {
@@ -375,6 +387,36 @@ public:
         return custId;
     }
 
+    //open employee account 
+    int openEmployeeAccount(int empId) {
+        int eIdx = findEmployeeIndex(empId);
+        if (eIdx == -1) {
+            cout << "Employee ID not found!\n";
+            return -1;
+        
+        if (employees[eIdx].hasAccount()) {
+            cout << "Employee already owns an account (Acc No: " << employees[eIdx].getAccountNumber() << ").\n";
+            return -1;
+        }
+        int accNum = nextAccountNumber++;
+        string holder = employees[eIdx].getFullName();
+        double firstDeposit = employees[eIdx].getSalary();
+
+        currentAccounts.push_back(CurrentAccount(accNum, empId, holder, firstDeposit));
+        employees[eIdx].setAccountNumber(accNum);
+        return accNum;
+        }
+    }
+
+    // get employee account number 
+    int getEmployeeAccountNumber(int empId) const {
+        int eIdx = findEmployeeIndex(empId);
+        if (eIdx != -1) {
+            return employees[eIdx].getAccountNumber();
+        }
+        return -1;
+    }
+    
     // Open a Current Account for an existing Customer (1 account per customer)
     int openAccount(int custId, double initialDeposit) {
         int cIdx = findCustomerIndex(custId);
@@ -661,8 +703,11 @@ int main (){
                     cin >> sal;
                     empId = a1.registerEmployee(name, cnic, phone, user, pass, desig, sal);
                     if (empId != -1) {
+                        int accNum = a1.openEmployeeAccount(empId);
                         cout << "Employee registered successfully!" << endl;
                         cout << "Success! Employee ID: " << empId << endl;
+                        cout << "Account Number:       " << accNum << endl;
+                        a1.checkBalance(accNum);
                     }
                     break;
                 }
@@ -678,12 +723,28 @@ int main (){
         }
 
         else if(empIndex != -1) {
+            int accNum = a1.getEmployee(empIndex).getAccountNumber();
+            if (accNum != -1) {
+                a1.checkBalance(accNum);
+            }
             int eChoice;
             while (true) {
+                
                 cout << "Welcome to Employee portal" << endl;
                 cout << "1. check your info" << endl;
                 cout << "0. main menu " << endl;
                 cin >> eChoice;
+
+                switch (eChoice)
+                {
+                case 1:{
+                    
+                    break;
+                }
+                    
+                default:
+                    break;
+                }
 
                 if (eChoice == 0) {
                     break;
@@ -692,6 +753,10 @@ int main (){
         }
 
         else if (custIndex != -1) {
+            int accNum = a1.getCustomer(custIndex).getAccountNumber();
+            if (accNum != -1) {
+                a1.checkBalance(accNum);
+            }
             int cChoice;
             while (true) {
                 cout << "Welcome to Employee portal" << endl;
