@@ -61,7 +61,6 @@ public:
     // Pure Virtual Methods
     virtual void displayProfile() const = 0;
     virtual string getRole() const = 0;
-    virtual void summary() const = 0;
 };
 
 // ==========================================
@@ -95,10 +94,6 @@ public:
         return accountNumber != -1;
     }
 
-    void summary() const override{
-        cout << "Full Name      : " << fullName << "\n";
-        cout << "Username       : " << username << "\n";
-    }
 
     void displayProfile() const override {
         cout << "\n--- HBL Customer Profile ---\n";
@@ -140,12 +135,6 @@ public:
     int getEmployeeId() const { return employeeId; }
     string getDesignation() const { return designation; }
     double getSalary() const { return salary; }
-
-    void summary() const override {
-        cout << "Full Name   : " << fullName << "\n";
-        cout << "Username    : " << username << "\n";
-        cout << "Designation : " << designation << "\n";
-    }
 
     void displayProfile() const override {
         cout << "\n--- HBL Employee Profile ---\n";
@@ -310,13 +299,6 @@ public:
         this->adminLevel = level;
     }
 
-    void summary() const override {
-        cout << " admin : " << fullName << endl;
-        cout << " admin username: " << username << endl;
-        cout << " admin employeeId: " << employeeId << endl;
-        cout << " admin designation: " << designation << endl;
-    }
-
     void getinfo(){
         cout << " admin : " << fullName << endl;
         cout << " admin cnic : " << cnic << endl;
@@ -363,6 +345,23 @@ public:
     Customer& getCustomer(int index) {
         return customers[index];
     }
+
+    // Register new Employee 
+    int registerEmployee(string name, string cnic, string phone, string user, string pass, string desig, double sal) {
+        if (isUsernameTaken(user)) {
+            cout << "Username '" << user << "' is already taken! Choose another.\n";
+            return -1;
+        }
+        if (sal < 0.0) {
+            cout << "Salary cannot be negative.\n";
+            return -1;
+        }
+        int empId = nextEmployeeId++;
+        Employee newEmp(nextPersonId++, name, cnic, phone, user, pass, empId, desig, sal);
+        employees.push_back(newEmp);
+        return empId;
+    }
+
 
     // Register a new Customer with username and password
     int registerCustomer(string name, string cnic, string phone, string user, string pass) {
@@ -411,6 +410,15 @@ public:
         return -1;
     }
 
+    // check account balance
+    double getAccountBalance(int accNum) const {
+        int cIdx = findCurrentIndex(accNum);
+            if (cIdx != -1) {
+                 return currentAccounts[cIdx].getBalance();
+            }
+        return -1.0; 
+    }
+
     // Deposit into a Current Account
     void deposit(int accNum, double amount) {
         int cIdx = findCurrentIndex(accNum);
@@ -433,6 +441,15 @@ public:
             return;
         }
         cout << "Account not found!\n";
+    }
+    // find customer id by username
+    int getCustomerIdByUsername(string user) const {
+        for (int i = 0; i < customers.size(); i++) {
+            if (customers[i].getUsername() == user) {
+                return customers[i].getCustomerId();
+            }
+        }
+        return -1;
     }
 
     // Check balance & details
@@ -492,8 +509,167 @@ int main (){
             while (true) {
                 cout << "Welcome to admin portal" << endl;
                 cout << "1. check your info" << endl;
+                cout << "2. Register a new customer " << endl;
+                cout << "3. check customer current balance" << endl;
+                cout << "4. Customer account details" << endl;
+                cout << "5. Find customer account no" << endl;
+                cout << "6. Check account status" << endl;
+                cout << "7. Update customer account status" << endl;
+                cout << "8. Deposit moeny from your account" << endl;
+                cout << "9. Withdraw moeny from your account" << endl;
+                cout << "10. Register a new employee" << endl;
                 cout << "0. main menu " << endl;
                 cin >> aChoice;
+                switch (aChoice)
+                {
+                case 1:{
+                    cout << "1. check your info" << endl;
+                    a1.getinfo();
+                    break;
+                }
+                case 2:{
+                    string name, cnic, phone, user, pass; 
+                    int custId;
+                    double initialDeposit;
+                    cout<<"Enter customer name" << endl;
+                    cin>> name;
+                    cout<<"Enter customer cnic" << endl;
+                    cin>> cnic;
+                    cout<<"Enter customer phone" << endl;
+                    cin>> phone;
+                    cout<<"Enter customer username" << endl;
+                    cin>> user;
+                    cout<<"Enter customer password" << endl;
+                    cin >> pass;
+                    custId = a1.registerCustomer(name, cnic, phone, user, pass);
+                    cout<<"Customer Initial Deposit" << endl;
+                    cin >> initialDeposit;
+                    
+                    int accNum= a1.openAccount(custId, initialDeposit);
+                    cout<<"Customer registered succesfully" << endl;
+                    cout << "Success! Customer ID: " << custId << endl;
+                    cout << "Account Number:       " << accNum << endl;
+                    a1.checkBalance(accNum);
+                    break;
+                }
+                case 3:{
+                    int accnum;
+                    cout<<"Customer account balance" << endl;
+                    cout<<"Enter customer account number" << endl;
+                    cin>>accnum;
+                    cout << a1.getAccountBalance(accnum);
+                    break;
+                }
+
+                case 4:{
+                    int accnum;
+                    cout<<"Customer account details" << endl;
+                    cout<<"Enter customer account number" << endl;
+                    cin>>accnum;
+                    a1.checkBalance(accnum);
+                    break;
+                }
+                
+                case 5: {
+                    string user;   
+                    int custId;
+                    cout << "Customer account details" << endl;
+                    cout << "Enter customer username to find account no: " << endl;
+                    cin >> user;
+
+                    custId = a1.getCustomerIdByUsername(user);
+                    if (custId != -1) {
+                        int accNum = a1.getCustomerAccountNumber(custId);
+                        if (accNum != -1) {
+                            cout << "Account Number: " << accNum << endl;
+                        } else {
+                            cout << "No account opened for this customer yet." << endl;
+                        }
+                    } else {
+                        cout << "Customer username not found." << endl;
+                    }
+                    break;
+                }
+
+                case 6:{
+                    int accNum;
+                    cout<<"Check account status" << endl;
+                    cout<<"Enter customer account no " << endl;
+                    cin >> accNum;
+                    a1.checkAccountStatus(accNum);
+                    break;
+                }
+
+                case 7:{
+                    bool activeStatus;
+                    int accNum;
+                    cout<< "Update account status" << endl;
+                    cout<<"Enter customer account no" << endl;
+                    cin >> accNum;
+                    cout<<"Enter customer new status" << endl;
+                    cout<<"1 for activate" << endl;
+                    cout<<"0 for deactivating" << endl;
+                    cin >> activeStatus;
+                    a1.updateAccountStatus(accNum, activeStatus);
+                    cout<< "Updated account status" << endl;
+                    a1.checkAccountStatus(accNum);
+                    break;
+                }
+
+                case 8:{
+                    int accNum;
+                    double amount;
+                    cout << "Deposit moeny to your account" << endl;
+                    cout << "Enter your account number" << endl;
+                    cin>>accNum;
+                    cout << "Enter the amount you want to enter" << endl;
+                    cin>>amount;
+                    a1.deposit(accNum, amount);
+                    cout << "New balance : " << a1.getAccountBalance(accNum) << endl;
+                    break;
+                }
+
+                case 9:{
+                    // withdraw(int accNum, double amount)
+                    int accNum; 
+                    double amount;
+                    cout << "withdraw moeny from your account" << endl;
+                    cin>>accNum;
+                    cout << "Enter the amount you want to enter" << endl;
+                    cin>>amount;
+                    a1.withdraw(accNum, amount);
+                    cout << "New balance : " << a1.getAccountBalance(accNum) << endl;
+                }
+
+                case 10:{
+                    string name, cnic, phone, user, pass, desig;
+                    double sal;
+                    int empId;
+                    cout<<"Enter employee name" << endl;
+                    cin>> name;
+                    cout<<"Enter employee cnic" << endl;
+                    cin>> cnic;
+                    cout<<"Enter employee phone" << endl;
+                    cin>> phone;
+                    cout<<"Enter employee username" << endl;
+                    cin>> user;
+                    cout<<"Enter employee password" << endl;
+                    cin >> pass;
+                    cout<<"Enter employee designation" << endl;
+                    cin >> desig;
+                    cout<<"Enter employee salary" << endl;
+                    cin >> sal;
+                    empId = a1.registerEmployee(name, cnic, phone, user, pass, desig, sal);
+                    if (empId != -1) {
+                        cout << "Employee registered successfully!" << endl;
+                        cout << "Success! Employee ID: " << empId << endl;
+                    }
+                    break;
+                }
+
+                default:
+                    break;
+                }
 
                 if (aChoice == 0) {
                     break;
