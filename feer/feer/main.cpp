@@ -61,6 +61,7 @@ public:
     // Pure Virtual Methods
     virtual void displayProfile() const = 0;
     virtual string getRole() const = 0;
+    virtual void summary() const = 0;
 };
 
 // ==========================================
@@ -92,6 +93,11 @@ public:
 
     bool hasAccount() const {
         return accountNumber != -1;
+    }
+
+    void summary() const override{
+        cout << "Full Name      : " << fullName << "\n";
+        cout << "Username       : " << username << "\n";
     }
 
     void displayProfile() const override {
@@ -134,6 +140,12 @@ public:
     int getEmployeeId() const { return employeeId; }
     string getDesignation() const { return designation; }
     double getSalary() const { return salary; }
+
+    void summary() const override {
+        cout << "Full Name   : " << fullName << "\n";
+        cout << "Username    : " << username << "\n";
+        cout << "Designation : " << designation << "\n";
+    }
 
     void displayProfile() const override {
         cout << "\n--- HBL Employee Profile ---\n";
@@ -298,6 +310,13 @@ public:
         this->adminLevel = level;
     }
 
+    void summary() const override {
+        cout << " admin : " << fullName << endl;
+        cout << " admin username: " << username << endl;
+        cout << " admin employeeId: " << employeeId << endl;
+        cout << " admin designation: " << designation << endl;
+    }
+
     void getinfo(){
         cout << " admin : " << fullName << endl;
         cout << " admin cnic : " << cnic << endl;
@@ -317,14 +336,32 @@ public:
         return "Admin";
     }
 
-    // Authenticate Customer Login (returns Customer ID if valid, -1 if failed)
+    // Authenticate customer 
     int loginCustomer(string inputUser, string inputPass) const {
         for (int i = 0; i < customers.size(); i++) {
             if (customers[i].verifyLogin(inputUser, inputPass)) {
-                return customers[i].getCustomerId();
+                return i;
             }
         }
         return -1;
+    }
+
+    //authenticate employee
+    int loginEmployee(string username, string password) const {
+        for (int i = 0; i < employees.size(); i++) {
+            if (employees[i].verifyLogin(username, password)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    Employee& getEmployee(int index) {
+        return employees[index];
+    }
+
+    Customer& getCustomer(int index) {
+        return customers[index];
     }
 
     // Register a new Customer with username and password
@@ -431,6 +468,7 @@ public:
 };
 
 int main (){
+
 	//int pid, string name, string cnic, string phone, string user, string pass,
              //int empId, string desig, double sal
 	Employee E1(2, "rehman", "5201", "0370", "final", "test012", 101, "employee", 50000);
@@ -439,31 +477,58 @@ int main (){
 	string username;
     string password;
 
-    cout << "Welcome to HBL" << endl;
-    cout << "Enter your username: ";
-    cin >> username;
-    cout << "Enter your password: ";
-    cin >> password;
+    while (true) {
+        cout << "Welcome to HBL" << endl;
+        cout << "Enter your username: ";
+        cin >> username;
+        cout << "Enter your password: ";
+        cin >> password;
 
-    // Automatic role detection
-    if (a1.verifyLogin(username, password)) {
-        cout << "\nLogin Successful! Redirecting to Admin Portal..." << endl;
-		bool menu ;
-        while(true){
-			cout<<"Register a new customer"<< endl;
-			a1.registerCustomer();
-		}
-    }
-    else if (E1.verifyLogin(username, password)) {
-        cout << "\nLogin Successful! Redirecting to Employee Portal..." << endl;
-        // Call employeeMenu(E1); here
-    }
-    else if (c1.verifyLogin(username, password)) {
-        cout << "\nLogin Successful! Redirecting to Customer Portal..." << endl;
-        // Call customerMenu(c1); here
-    }
-    else {
-        cout << "\nInvalid username or password. Access denied." << endl;
+        int empIndex = a1.loginEmployee(username, password);
+        int custIndex = a1.loginCustomer(username, password);
+        
+        if (a1.verifyLogin(username, password)) {
+            int aChoice;
+            while (true) {
+                cout << "Welcome to admin portal" << endl;
+                cout << "1. check your info" << endl;
+                cout << "0. main menu " << endl;
+                cin >> aChoice;
+
+                if (aChoice == 0) {
+                    break;
+                }
+            }
+        }
+
+        else if(empIndex != -1) {
+            int eChoice;
+            while (true) {
+                cout << "Welcome to Employee portal" << endl;
+                cout << "1. check your info" << endl;
+                cout << "0. main menu " << endl;
+                cin >> eChoice;
+
+                if (eChoice == 0) {
+                    break;
+                }
+            }
+        }
+
+        else if (custIndex != -1) {
+            int cChoice;
+            while (true) {
+                cout << "Welcome to Employee portal" << endl;
+                cout << "1. check your info" << endl;
+                cout << "0. main menu " << endl;
+                cin >> cChoice;
+
+                if (cChoice == 0) {
+                    break;
+                }
+            }
+        }
+
     }
 
     return 0;
