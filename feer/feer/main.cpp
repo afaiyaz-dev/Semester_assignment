@@ -393,7 +393,7 @@ public:
         if (eIdx == -1) {
             cout << "Employee ID not found!\n";
             return -1;
-        
+        }
         if (employees[eIdx].hasAccount()) {
             cout << "Employee already owns an account (Acc No: " << employees[eIdx].getAccountNumber() << ").\n";
             return -1;
@@ -404,8 +404,8 @@ public:
 
         currentAccounts.push_back(CurrentAccount(accNum, empId, holder, firstDeposit));
         employees[eIdx].setAccountNumber(accNum);
-        return accNum;
-        }
+        return accNum; 
+        
     }
 
     // get employee account number 
@@ -450,6 +450,45 @@ public:
             return customers[cIdx].getAccountNumber();
         }
         return -1;
+    }
+
+
+    // Transfer funds between two Current Accounts
+    bool transferFunds(int senderAccNum, int receiverAccNum, double amount) {
+        if (senderAccNum == receiverAccNum) {
+            cout << "Transfer Failed: Cannot transfer funds to the same account.\n";
+            return false;
+        }
+
+    int sIdx = findCurrentIndex(senderAccNum);
+        if (sIdx == -1) {
+            cout << "Transfer Failed: Sender account (" << senderAccNum << ") not found!\n";
+            return false;
+        }
+
+    int rIdx = findCurrentIndex(receiverAccNum);
+        if (rIdx == -1) {
+            cout << "Transfer Failed: Receiver account (" << receiverAccNum << ") not found!\n";
+            return false;
+        }
+
+        if (!currentAccounts[rIdx].getStatus()) {
+            cout << "Transfer Blocked: Receiver account (" << receiverAccNum << ") is INACTIVE.\n";
+            return false;
+        }
+
+        // Attempt withdrawal from sender (checks active status, amount > 0, and PKR 5,000 overdraft limit)
+        if (currentAccounts[sIdx].withdraw(amount)) {
+            currentAccounts[rIdx].deposit(amount);
+            cout << "\n--- HBL Fund Transfer Receipt ---\n";
+            cout << "From Account    : " << senderAccNum << " (" << currentAccounts[sIdx].getHolderName() << ")\n";
+            cout << "To Account      : " << receiverAccNum << " (" << currentAccounts[rIdx].getHolderName() << ")\n";
+            cout << "Amount Sent     : PKR " << fixed << setprecision(2) << amount << "\n";
+            cout << "Your New Balance: PKR " << fixed << setprecision(2) << currentAccounts[sIdx].getBalance() << "\n";
+            return true;
+        }
+
+        return false;
     }
 
     // check account balance
@@ -526,18 +565,23 @@ public:
     }
 };
 
+// sample data for testing
+#include "sampleData.h"
+
+
 int main (){
 
-	//int pid, string name, string cnic, string phone, string user, string pass,
-             //int empId, string desig, double sal
 	Employee E1(2, "rehman", "5201", "0370", "final", "test012", 101, "employee", 50000);
 	Customer c1(1, "abdullah", "42021", "0341", "testing", "test123", 101);
     Admin a1;
+    loadInitialData(a1);
 	string username;
     string password;
 
+    cout << "Welcome to HBL" << endl;
+
     while (true) {
-        cout << "Welcome to HBL" << endl;
+        
         cout << "Enter your username: ";
         cin >> username;
         cout << "Enter your password: ";
@@ -569,29 +613,34 @@ int main (){
                     a1.getinfo();
                     break;
                 }
-                case 2:{
-                    string name, cnic, phone, user, pass; 
+                case 2: {
+                    string name, cnic, phone, user, pass;
                     int custId;
                     double initialDeposit;
-                    cout<<"Enter customer name" << endl;
-                    cin>> name;
-                    cout<<"Enter customer cnic" << endl;
-                    cin>> cnic;
-                    cout<<"Enter customer phone" << endl;
-                    cin>> phone;
-                    cout<<"Enter customer username" << endl;
-                    cin>> user;
-                    cout<<"Enter customer password" << endl;
+
+                    cout << "Enter customer name: " << endl;
+                    cin.ignore();
+                    getline(cin, name);
+                    cout << "Enter customer CNIC: " << endl;
+                    cin >> cnic;
+                    cout << "Enter customer phone: " << endl;
+                    cin >> phone;
+                    cout << "Enter customer username: " << endl;
+                    cin >> user;
+                    cout << "Enter customer password: " << endl;
                     cin >> pass;
+
                     custId = a1.registerCustomer(name, cnic, phone, user, pass);
-                    cout<<"Customer Initial Deposit" << endl;
-                    cin >> initialDeposit;
-                    
-                    int accNum= a1.openAccount(custId, initialDeposit);
-                    cout<<"Customer registered succesfully" << endl;
-                    cout << "Success! Customer ID: " << custId << endl;
-                    cout << "Account Number:       " << accNum << endl;
-                    a1.checkBalance(accNum);
+                    if (custId != -1) {
+                        cout << "Customer Initial Deposit: " << endl;
+                        cin >> initialDeposit;
+
+                        int accNum = a1.openAccount(custId, initialDeposit);
+                        cout << "Customer registered successfully!" << endl;
+                        cout << "Success! Customer ID: " << custId << endl;
+                        cout << "Account Number:       " << accNum << endl;
+                        a1.checkBalance(accNum);
+                    }
                     break;
                 }
                 case 3:{
@@ -617,7 +666,8 @@ int main (){
                     int custId;
                     cout << "Customer account details" << endl;
                     cout << "Enter customer username to find account no: " << endl;
-                    cin >> user;
+                    cin.ignore();
+                    getline (cin, user);
 
                     custId = a1.getCustomerIdByUsername(user);
                     if (custId != -1) {
@@ -672,7 +722,7 @@ int main (){
                 }
 
                 case 9:{
-                    // withdraw(int accNum, double amount)
+                    // withdraw
                     int accNum; 
                     double amount;
                     cout << "withdraw moeny from your account" << endl;
@@ -681,6 +731,7 @@ int main (){
                     cin>>amount;
                     a1.withdraw(accNum, amount);
                     cout << "New balance : " << a1.getAccountBalance(accNum) << endl;
+                    break;
                 }
 
                 case 10:{
@@ -688,17 +739,19 @@ int main (){
                     double sal;
                     int empId;
                     cout<<"Enter employee name" << endl;
-                    cin>> name;
+                    cin.ignore();
+                    getline(cin, name);
                     cout<<"Enter employee cnic" << endl;
                     cin>> cnic;
                     cout<<"Enter employee phone" << endl;
                     cin>> phone;
                     cout<<"Enter employee username" << endl;
-                    cin>> user;
+                    cin >> user;
                     cout<<"Enter employee password" << endl;
                     cin >> pass;
                     cout<<"Enter employee designation" << endl;
-                    cin >> desig;
+                    cin.ignore();
+                    getline (cin, desig);
                     cout<<"Enter employee salary" << endl;
                     cin >> sal;
                     empId = a1.registerEmployee(name, cnic, phone, user, pass, desig, sal);
@@ -721,7 +774,7 @@ int main (){
                 }
             }
         }
-
+        // employee portal
         else if(empIndex != -1) {
             int accNum = a1.getEmployee(empIndex).getAccountNumber();
             if (accNum != -1) {
@@ -731,14 +784,110 @@ int main (){
             while (true) {
                 
                 cout << "Welcome to Employee portal" << endl;
-                cout << "1. check your info" << endl;
+                cout << "1. check customer account number" << endl;
+                cout << "2. Register customer account " << endl;
+                cout << "3. check customer account status" << endl;
+                cout << "4. check customer account balance" << endl;
+                cout << "5. check customer account information" << endl;
+                cout << "6. Transfer Funds " << endl;
                 cout << "0. main menu " << endl;
                 cin >> eChoice;
 
                 switch (eChoice)
                 {
                 case 1:{
-                    
+                    string user;   
+                    int custId;
+                    cout << "Customer account details" << endl;
+                    cout << "Enter customer username to find account no: " << endl;
+                    cin.ignore();
+                    getline (cin, user);
+
+                    custId = a1.getCustomerIdByUsername(user);
+                    if (custId != -1) {
+                        int accNum = a1.getCustomerAccountNumber(custId);
+                        if (accNum != -1) {
+                            cout << "Account Number: " << accNum << endl;
+                        } else {
+                            cout << "No account opened for this customer yet." << endl;
+                        }
+                    } else {
+                        cout << "Customer username not found." << endl;
+                    }
+                    break;
+                }
+                
+                case 2: {
+                    string name, cnic, phone, user, pass;
+                    int custId;
+                    double initialDeposit;
+
+                    cout << "Enter customer name: " << endl;
+                    cin.ignore();
+                    getline(cin, name);
+                    cout << "Enter customer CNIC: " << endl;
+                    cin >> cnic;
+                    cout << "Enter customer phone: " << endl;
+                    cin >> phone;
+                    cout << "Enter customer username: " << endl;
+                    cin >> user;
+                    cout << "Enter customer password: " << endl;
+                    cin >> pass;
+
+                    custId = a1.registerCustomer(name, cnic, phone, user, pass);
+                    if (custId != -1) {
+                        cout << "Customer Initial Deposit: " << endl;
+                        cin >> initialDeposit;
+
+                        int accNum = a1.openAccount(custId, initialDeposit);
+                        cout << "Customer registered successfully!" << endl;
+                        cout << "Success! Customer ID: " << custId << endl;
+                        cout << "Account Number:       " << accNum << endl;
+                        a1.checkBalance(accNum);
+                    }
+                    break;
+                }
+
+                case 3:{
+                    int accNum;
+                    cout<<"Check account status" << endl;
+                    cout<<"Enter customer account no " << endl;
+                    cin >> accNum;
+                    a1.checkAccountStatus(accNum);
+                    break;
+                }
+
+                case 4:{
+                    int accnum;
+                    cout<<"Customer account balance" << endl;
+                    cout<<"Enter customer account number" << endl;
+                    cin>>accnum;
+                    cout << a1.getAccountBalance(accnum);
+                    break;
+                }
+
+                case 5:{
+                    int accnum;
+                    cout<<"Customer account details" << endl;
+                    cout<<"Enter customer account number" << endl;
+                    cin>>accnum;
+                    a1.checkBalance(accnum);
+                    break;
+                }
+
+                case 6: { 
+                    if (accNum == -1) {
+                        cout << "You do not have an active bank account yet.\n";
+                        break;
+                    }
+                    int receiverAcc;
+                    double amount;
+                    cout << "Enter recipient account number: ";
+                    cin >> receiverAcc;
+                    cout << "Enter amount to transfer (PKR): ";
+                    cin >> amount;
+
+                    a1.transferFunds(accNum, receiverAcc, amount);
                     break;
                 }
                     
@@ -751,7 +900,7 @@ int main (){
                 }
             }
         }
-
+        // customer portal
         else if (custIndex != -1) {
             int accNum = a1.getCustomer(custIndex).getAccountNumber();
             if (accNum != -1) {
@@ -759,15 +908,52 @@ int main (){
             }
             int cChoice;
             while (true) {
-                cout << "Welcome to Employee portal" << endl;
-                cout << "1. check your info" << endl;
+                cout << "Welcome to Customer portal" << endl;
+                cout << "1. Withdraw funds" << endl;
+                cout << "2. Transfer funds into another account" << endl;
                 cout << "0. main menu " << endl;
                 cin >> cChoice;
+
+                switch (cChoice)
+                {
+                case 1:{
+                    // withdraw amount from own account 
+                    double amount;
+                    cout << "Enter the amount you want to enter" << endl;
+                    cin>>amount;
+                    a1.withdraw(accNum, amount);
+                    cout << "New balance : " << a1.getAccountBalance(accNum) << endl;
+                    break;
+                }
+
+                case 2: {
+                    // transfer funds 
+                    if (accNum == -1) {
+                        cout << "You do not have an active bank account yet.\n";
+                        break;
+                    }
+                    int receiverAcc;
+                    double amount;
+                    cout << "Enter recipient account number: ";
+                    cin >> receiverAcc;
+                    cout << "Enter amount to transfer (PKR): ";
+                    cin >> amount;
+
+                    a1.transferFunds(accNum, receiverAcc, amount);
+                    break;
+                }
+                
+                default:
+                    break;
+                }
 
                 if (cChoice == 0) {
                     break;
                 }
             }
+        }
+        else {
+            cout << "Incorrect login & passwrod try again" << endl; 
         }
 
     }
